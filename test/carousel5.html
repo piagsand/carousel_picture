@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Carrousel accessible</title>
+
+  <style>
+    /* ===== A11Y util ===== */
+    .visuallyhidden{
+      position:absolute!important;width:1px;height:1px;margin:-1px;border:0;padding:0;
+      overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
+    }
+
+    /* ===== Palette sobre (proche de ta capture) ===== */
+    :root{
+      --teal:#0b6a70;     /* titre */
+      --blue:#1f5fbf;     /* boutons numérotés */
+      --ink:#0f172a;
+      --border:#bfc6ce;
+      --overlay:#e6eaee;
+      --overlay-a:rgba(230,234,238,.92);
+      --focus:#0b57d0;
+    }
+
+    /* ===== Base + responsive ===== */
+    *{box-sizing:border-box}
+    body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+    h2,h3,h4{margin:.25rem 0}
+
+    /* ===== Carrousel (structure d’origine conservée) ===== */
+    .carousel,
+    .slide{
+      width:100%;                 /* plus de largeur fixe */
+      padding:0;
+      margin:0;
+      overflow:hidden;
+    }
+    .carousel{
+      position:relative;
+      max-width:920px;            /* limite confortable */
+      margin:16px auto;
+      border:1px solid var(--border);
+      aspect-ratio:16/9;          /* donne la hauteur responsive au parent */
+      background:#0b0d12;         /* fond si image lente */
+    }
+
+    .carousel ul{
+      margin:0; padding:0; list-style:none;
+      position:absolute; inset:0; /* occupe tout l’espace du ratio */
+    }
+
+    /* Slides */
+    .slide{
+      position:absolute; inset:0;
+      display:none;               /* contrôlé par JS */
+      background:none;            /* on passe en <img>, plus de background-image */
+      margin-bottom:0;
+      border:none;
+    }
+    .slide.current{display:block; z-index:500}
+    .active .slide{z-index:200}
+
+    /* Média */
+    .slide > img{
+      width:100%; height:100%;
+      object-fit:cover; display:block;
+    }
+
+    /* Bandeau titre (haut droite) */
+    .slide h4{
+      position:absolute; top:0; right:0;
+      margin:0; padding:.4rem .6rem;
+      background:var(--overlay-a);
+      color:var(--teal);
+      font-weight:800; font-size:clamp(1.1rem,2.2vw,1.8rem);
+      border:1px solid var(--border);
+      border-top:0; border-right:0;
+      border-radius:0;            /* look simple */
+      float:none;                 /* on supprime l’ancien float */
+      text-align:left;            /* plus naturel */
+    }
+
+    /* Légende (bas) */
+    .slide p{
+      position:absolute; left:0; right:0; bottom:0;
+      margin:0; padding:.7rem .9rem;
+      background:var(--overlay-a);
+      font-size:clamp(.95rem,1.6vw,1.125rem);
+      clear:none;
+    }
+    .slide a{ display:inline; text-align:left; color:#0b57d0; font-weight:600; text-decoration:underline }
+
+    /* État actif du conteneur (on enlève la hauteur fixe d’origine) */
+    .carousel.active{
+      border:1px solid var(--border);
+      height:auto;                /* pas de 360px fixe */
+    }
+
+    /* Flèches latérales (pastilles grises) */
+    .btn-prev,
+    .btn-next{
+      position:absolute; z-index:700; top:50%;
+      transform:translateY(-50%);
+      border:1px solid var(--border);
+      background:var(--overlay);
+      line-height:1;
+      padding:0; width:44px; height:64px;
+      border-radius:6px; cursor:pointer;
+    }
+    .btn-prev{ left:8px }
+    .btn-next{ right:8px }
+    .btn-prev:focus-visible,
+    .btn-next:focus-visible{ outline:3px solid var(--focus); outline-offset:2px }
+    .btn-prev img, .btn-next img{
+      width:26px; height:26px; display:block; margin:auto; filter:grayscale(100%);
+    }
+
+    /* Réserve de place pour la barre de nav (comme ton CSS d’origine) */
+    .carousel.with-slidenav{
+      padding-bottom:2.8em;
+      background:#fff;
+    }
+    .carousel.with-slidenav .slide{ border-bottom:1px solid var(--border) }
+
+    /* Barre de navigation basse (lecture + numéros) */
+    .slidenav{
+      position:absolute; left:0; right:0; bottom:.25em; text-align:center;
+    }
+    .slidenav li{ display:inline-block; margin:0 .35em }
+
+    /* Bouton lecture/pause (data-action) */
+    .slidenav button[data-action]{
+      width:2.2em; height:2.2em;
+      border:1px solid var(--border);
+      background:var(--blue); color:#fff; font-weight:700;
+      border-radius:.5em; line-height:1;
+      display:inline-flex; align-items:center; justify-content:center;
+    }
+
+    /* Boutons numérotés */
+    .slidenav button[data-slide]{
+      border:2px solid var(--blue);
+      background:var(--blue);
+      color:#fff;
+      height:2.2em; min-width:2.2em;
+      font-weight:700; line-height:1; border-radius:.5em;
+    }
+    /* Actif = contour bleu + fond blanc (comme sur ta capture) */
+    .slidenav button.current{
+      background:#fff; color:var(--blue); border-color:var(--blue);
+    }
+
+    /* États focus/hover sobres */
+    .slidenav button:hover,
+    .slidenav button:focus{ outline:3px solid var(--focus); outline-offset:2px; }
+
+    /* Petits écrans : cibles tactiles un peu plus grandes */
+    @media (max-width:420px){
+      .btn-prev, .btn-next{ width:40px; height:56px }
+      .slidenav button[data-action],
+      .slidenav button[data-slide]{ height:2.4em; min-width:2.4em }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Titre visible à l’écran si tu veux, sinon laisse-le caché -->
+  <h2 style="max-width:920px;margin:12px auto 8px;color:var(--teal)">Featured Articles:</h2>
+
+  <!-- IMPORTANT : id="carousel" attendu par ton JS -->
+  <section id="carousel" class="carousel with-slidenav" aria-labelledby="carouselheading" role="region" aria-roledescription="carrousel">
+    <h3 id="carouselheading" class="visuallyhidden">Recent news</h3>
+
+    <ul>
+      <!-- Slide 1 -->
+      <li class="slide current" aria-hidden="false" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
+        <img src="../assets/img/ex-teddy1.jpg" alt="Space Teddy sur fond étoilé" />
+        <h4>Adventures of the Space Teddy</h4>
+        <p>
+          Using modern HTML5 technologies, the latest installment of our game performs great on your computer, tablet, or mobile.
+          <a href="#" aria-label="Play the Game here">Play the Game here!</a>
+        </p>
+      </li>
+
+      <!-- Slide 2 -->
+      <li class="slide" aria-hidden="true" role="group" aria-roledescription="diapositive" aria-label="2 sur 3">
+        <img src="../assets/img/ex-teddy2.jpg" alt="Nouveau Space Teddy en combinaison aluminium" />
+        <h4>New Space Teddy Announced!</h4>
+        <p>
+          Space Teddy 6 wears an aluminum space suit. Sapphire glass eyes are first used universe-wide.
+          <a href="#" aria-label="Everything about the new model">Learn more</a>
+        </p>
+      </li>
+
+      <!-- Slide 3 -->
+      <li class="slide" aria-hidden="true" role="group" aria-roledescription="diapositive" aria-label="3 sur 3">
+        <img src="../assets/img/ex-teddy3.jpg" alt="Ligne de production futuriste de Space Teddy" />
+        <h4>Space Teddy production reaches all-time high</h4>
+        <p>
+          Teddies in Space Inc. reports a record output for the last solar year.
+          <a href="#" aria-label="Full annual report">Full Annual Report</a>
+        </p>
+      </li>
+    </ul>
+  </section>
+
+  <script>
+    /* Focusin/out polyfill (Firefox) – inchangé */
+    !(function () {
+      var w = window, d = w.document;
+      if (w.onfocusin === undefined) {
+        d.addEventListener('focus', addPolyfill, true);
+        d.addEventListener('blur', addPolyfill, true);
+        d.addEventListener('focusin', removePolyfill, true);
+        d.addEventListener('focusout', removePolyfill, true);
+      }
+      function addPolyfill(e) {
+        var type = e.type === 'focus' ? 'focusin' : 'focusout';
+        var event = new CustomEvent(type, { bubbles: true, cancelable: false });
+        event.c1Generated = true;
+        e.target.dispatchEvent(event);
+      }
+      function removePolyfill(e) {
+        if (!e.c1Generated) {
+          d.removeEventListener('focus', addPolyfill, true);
+          d.removeEventListener('blur', addPolyfill, true);
+          d.removeEventListener('focusin', removePolyfill, true);
+          d.removeEventListener('focusout', removePolyfill, true);
+        }
+        setTimeout(function () {
+          d.removeEventListener('focusin', removePolyfill, true);
+          d.removeEventListener('focusout', removePolyfill, true);
+        });
+      }
+    })();
+
+    /*
+      Carousel Prototype – repris de ton code, avec styles ajustés
+      (Eric Eggert / W3C pattern)
+    */
+    var myCarousel = function () {
+      'use strict';
+
+      var carousel, slides, index, slidenav, settings, timer, setFocus, animationSuspended;
+
+      function forEachElement(elements, fn) {
+        for (var i = 0; i < elements.length; i++) fn(elements[i], i);
+      }
+      function removeClass(el, className) {
+        if (el.classList) el.classList.remove(className);
+        else el.className = el.className.replace(new RegExp('(^|\\b)'+className.split(' ').join('|')+'(\\b|$)','gi'),' ');
+      }
+      function hasClass(el, className) {
+        if (el.classList) return el.classList.contains(className);
+        return new RegExp('(^| )'+className+'( |$)','gi').test(el.className);
+      }
+
+      function init(set) {
+        settings = set;
+        carousel = document.getElementById(settings.id);
+        slides = carousel.querySelectorAll('.slide');
+
+        carousel.className = 'active carousel with-slidenav';
+
+        // Prev/Next controls
+        var ctrls = document.createElement('ul');
+        ctrls.className = 'controls';
+        ctrls.innerHTML =
+          '<li><button type="button" class="btn-prev" aria-label="Previous slide"><img src="chevron-left.png" alt="" aria-hidden="true"></button></li>'+
+          '<li><button type="button" class="btn-next" aria-label="Next slide"><img src="chevron-right.png" alt="" aria-hidden="true"></button></li>';
+
+        ctrls.querySelector('.btn-prev').addEventListener('click', function(){ prevSlide(true); });
+        ctrls.querySelector('.btn-next').addEventListener('click', function(){ nextSlide(true); });
+        carousel.appendChild(ctrls);
+
+        // Slide nav + play/pause
+        if (settings.slidenav || settings.animate) {
+          slidenav = document.createElement('ul');
+          slidenav.className = 'slidenav';
+
+          if (settings.animate) {
+            var li = document.createElement('li');
+            if (settings.startAnimated) {
+              li.innerHTML = '<button data-action="stop" aria-pressed="true" aria-label="Pause autoplay">￭</button>';
+            } else {
+              li.innerHTML = '<button data-action="start" aria-pressed="false" aria-label="Start autoplay">▶</button>';
+            }
+            slidenav.appendChild(li);
+          }
+
+          if (settings.slidenav) {
+            forEachElement(slides, function (el, i) {
+              var li = document.createElement('li');
+              var isCurrent = (i === 0);
+              li.innerHTML =
+                '<button '+(isCurrent?'class="current" ':'')+'data-slide="'+i+'">'+(i+1)+'</button>';
+              slidenav.appendChild(li);
+            });
+          }
+
+          slidenav.addEventListener('click', function (event) {
+            var button = event.target;
+            if (button.localName !== 'button') return;
+            if (button.getAttribute('data-slide') !== null) {
+              stopAnimation();
+              setSlides(button.getAttribute('data-slide'), true);
+            } else if (button.getAttribute('data-action') === 'stop') {
+              stopAnimation();
+            } else if (button.getAttribute('data-action') === 'start') {
+              startAnimation();
+            }
+          }, true);
+
+          carousel.appendChild(slidenav);
+        }
+
+        // Live region
+        var liveregion = document.createElement('div');
+        liveregion.setAttribute('aria-live', 'polite');
+        liveregion.setAttribute('aria-atomic', 'true');
+        liveregion.setAttribute('class', 'liveregion visuallyhidden');
+        carousel.appendChild(liveregion);
+
+        // Transition end (conservé)
+        slides[0].parentNode.addEventListener('transitionend', function (event) {
+          var slide = event.target;
+          removeClass(slide, 'in-transition');
+          if (hasClass(slide, 'current') && setFocus) {
+            slide.setAttribute('tabindex', '-1');
+            slide.focus();
+            setFocus = false;
+          }
+        });
+
+        // Suspend/Resume on hover/focus
+        carousel.addEventListener('mouseenter', suspendAnimation);
+        carousel.addEventListener('mouseleave', function(){ if (animationSuspended) startAnimation(); });
+        carousel.addEventListener('focusin', function (event) { if (!hasClass(event.target,'slide')) suspendAnimation(); });
+        carousel.addEventListener('focusout', function (event) { if (!hasClass(event.target,'slide') && animationSuspended) startAnimation(); });
+
+        index = 0;
+        setSlides(index);
+
+        if (settings.startAnimated) { timer = setTimeout(nextSlide, 5000); }
+      }
+
+      function setSlides(new_current, setFocusHere, transition, announceItemHere) {
+        setFocus     = (typeof setFocusHere     !== 'undefined') ? setFocusHere     : false;
+        transition   = (typeof transition       !== 'undefined') ? transition       : 'none';
+        announceItem = (typeof announceItemHere !== 'undefined') ? announceItemHere : false;
+
+        new_current = parseFloat(new_current);
+
+        var length = slides.length;
+        var new_next = new_current + 1;
+        var new_prev = new_current - 1;
+
+        if (new_next === length) new_next = 0;
+        else if (new_prev < 0)   new_prev = length - 1;
+
+        for (var i = slides.length - 1; i >= 0; i--) slides[i].className = 'slide';
+
+        slides[new_next].className = 'next slide' + ((transition == 'next') ? ' in-transition' : '');
+        slides[new_next].setAttribute('aria-hidden', 'true');
+
+        slides[new_prev].className = 'prev slide' + ((transition == 'prev') ? ' in-transition' : '');
+        slides[new_prev].setAttribute('aria-hidden', 'true');
+
+        slides[new_current].className = 'current slide';
+        slides[new_current].removeAttribute('aria-hidden');
+
+        if (announceItem) {
+          carousel.querySelector('.liveregion').textContent = 'Item ' + (new_current + 1) + ' of ' + slides.length;
+        }
+
+        if (settings.slidenav) {
+          var buttons = carousel.querySelectorAll('.slidenav button[data-slide]');
+          for (var j = buttons.length - 1; j >= 0; j--) {
+            buttons[j].className = '';
+            buttons[j].removeAttribute('aria-current');
+          }
+          buttons[new_current].className = 'current';
+          buttons[new_current].setAttribute('aria-current','true');
+        }
+
+        index = new_current;
+      }
+
+      function nextSlide(announceItem) {
+        announceItem = (typeof announceItem !== 'undefined') ? announceItem : false;
+        var length = slides.length, new_current = index + 1;
+        if (new_current === length) new_current = 0;
+        setSlides(new_current, false, 'prev', announceItem);
+        if (settings.animate) timer = setTimeout(nextSlide, 5000);
+      }
+
+      function prevSlide(announceItem) {
+        announceItem = (typeof announceItem !== 'undefined') ? announceItem : false;
+        var length = slides.length, new_current = index - 1;
+        if (new_current < 0) new_current = length - 1;
+        setSlides(new_current, false, 'next', announceItem);
+      }
+
+      function stopAnimation() {
+        clearTimeout(timer);
+        settings.animate = false;
+        animationSuspended = false;
+        var _this = carousel.querySelector('[data-action]');
+        if (_this){
+          _this.innerHTML = '▶';
+          _this.setAttribute('aria-pressed','false');
+          _this.setAttribute('data-action','start');
+          _this.setAttribute('aria-label','Start autoplay');
+        }
+      }
+
+      function startAnimation() {
+        settings.animate = true;
+        animationSuspended = false;
+        timer = setTimeout(nextSlide, 5000);
+        var _this = carousel.querySelector('[data-action]');
+        if (_this){
+          _this.innerHTML = '￭';
+          _this.setAttribute('aria-pressed','true');
+          _this.setAttribute('data-action','stop');
+          _this.setAttribute('aria-label','Pause autoplay');
+        }
+      }
+
+      function suspendAnimation() {
+        if (settings.animate) {
+          clearTimeout(timer);
+          settings.animate = false;
+          animationSuspended = true;
+        }
+      }
+
+      return { init:init, next:nextSlide, prev:prevSlide, goto:setSlides, stop:stopAnimation, start:startAnimation };
+    };
+
+    // === Init (ID DOIT être "carousel") ===
+    var carousel = new myCarousel();
+    carousel.init({
+      id: 'carousel',
+      slidenav: true,
+      animate: true,
+      startAnimated: false   // démarre en pause (comme ta capture)
+    });
+  </script>
+</body>
+</html>

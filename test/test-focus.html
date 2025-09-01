@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Focus vs FocusIn</title>
+</head>
+<body>
+
+<div id="box" style="border:2px solid black; padding:1rem; width:200px;">
+  <p>Zone "carrousel"</p>
+  <button>Précédent</button>
+  <button>Suivant</button>
+</div>
+
+<script>
+  const box = document.getElementById('box')
+
+  // Listener avec "focus"
+  box.addEventListener('focus', (e) => {
+    console.log('⚡ focus sur la boîte', e.target)
+  })
+
+  // Listener avec "focusin"
+  box.addEventListener('focusin', (e) => {
+    console.log('👉 focusin déclenché car un descendant a le focus :', e.target)
+  })
+</script>
+
+</body>
+</html>

@@ -1,0 +1,339 @@
+/* ===============================
+   Variables globales
+================================= */
+:root {
+  --target-min: 44px;         /* taille minimale cible confortable */
+  --gap-min: 12px;            /* espace minimal entre cibles */
+  --focus-color: #0a7cff;     /* couleur focus visible */
+  --overlay-dark: rgba(0, 0, 0, 0.6);
+  --overlay-light: rgba(255, 255, 255, 0.8);
+}
+
+/* ===============================
+   Reset de base
+================================= */
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: antiquewhite;
+  font-family: system-ui, sans-serif;
+}
+
+.visuallyhidden {
+  position: absolute !important;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  white-space: nowrap;
+}
+
+/* ===============================
+   Structure du carrousel
+================================= */
+.carousel {
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  width: 600px;
+  height: 400px;
+}
+
+.carousel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* l’image remplit le cadre sans se déformer */
+  display: block;
+}
+
+/* Pied du carrousel = indicateurs + boutons autoplay */
+.carousel-footer {
+  display: flex;
+  justify-content: center;   /* centre tout */
+  align-items: center;
+  gap: 2rem;                 /* espace entre slidenav et boutons */
+  margin-top: 1rem;
+}
+
+/* ===============================
+   Diapos
+================================= */
+.slides-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: transform 0.9s ease-in-out, opacity 0.9s ease-in-out;
+}
+
+.slide.current {
+  opacity: 1;
+  transform: translateX(0);
+  z-index: 2;
+}
+
+.slide.next {
+  opacity: 1;
+  transform: translateX(100%);
+  z-index: 1;
+}
+
+.slide.prev {
+  opacity: 1;
+  transform: translateX(-100%);
+  z-index: 1;
+}
+
+/* transitions */
+.slide.next.in-transition {
+  transform: translateX(0);
+}
+.slide.prev.in-transition {
+  transform: translateX(0);
+}
+.slide.current.in-transition {
+  transform: translateX(-100%);
+  opacity: 0.5;
+}
+.slide.current.in-transition.reverse {
+  transform: translateX(100%);
+  opacity: 0.5;
+}
+
+/* ===============================
+   Légende du carrousel
+================================= */
+.carousel-caption {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  z-index: 10;
+
+  max-height: 35%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  background-color: rgba(0, 0, 0, 0.7);
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  border-radius: 4px;
+  padding: 0.5rem;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  color: #fff;
+}
+
+.carousel-caption p {
+  margin: 0;
+}
+.carousel-caption::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===============================
+   Boutons de contrôle (préc./suiv.)
+================================= */
+.controls {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 5;
+}
+
+.controls .btn-prev {
+  position: absolute;
+  left: 10px;
+}
+.controls .btn-next {
+  position: absolute;
+  right: 10px;
+}
+
+.controls button {
+  background: var(--overlay-dark);
+  color: #fff;
+  border-radius: 50%;
+  width: var(--target-min);
+  height: var(--target-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  z-index: 6;
+}
+
+.controls button:hover {
+  background: #000;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-color);
+}
+
+/* ===============================
+   Slidenav (indicateurs)
+================================= */
+.slidenav {
+  display: flex;
+  gap: var(--gap-min);
+}
+
+.slidenav button {
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: #4d4d4d; /* gris AAA */
+  color: #fff;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.3s ease, border 0.3s ease;
+}
+
+
+.slidenav button[aria-current="true"] {
+  background: #fff;
+border: 2px solid #005a99; /* bleu AAA */
+  border-radius: 50%;
+}
+
+.slidenav button:hover,
+.slidenav button:focus-visible {
+  border: 2px dotted #0077cc;
+  outline: none;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-color);
+}
+
+/* ===============================
+   Boutons autoplay (Start / Stop)
+================================= */
+.autoplay-controls {
+  display: flex;
+  gap: var(--gap-min);
+}
+
+.autoplay-controls button {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--overlay-dark);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  gap: 0.4rem; /* espace entre icône et texte */
+
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease;
+}
+
+.autoplay-controls button:hover {
+  background: #000;
+}
+
+.autoplay-controls button:active {
+  transform: scale(0.96);
+}
+
+.autoplay-controls button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-color);
+}
+
+.autoplay-controls .btn-text {
+  margin-left: 0.4rem;
+  font-size: 0.9rem;
+}
+
+/* Variante active/inactive */
+.autoplay-controls button[aria-pressed="true"] {
+  background: #005a99; /* bleu AAA */
+  color: #fff;
+}
+.autoplay-controls button[aria-pressed="false"] {
+  background: var(--overlay-dark);
+  color: #fff;
+}
+
+/* ===============================
+   Zones de clic élargies
+================================= */
+.hit-44 {
+  position: relative;
+}
+.hit-44::after {
+  content: "";
+  position: absolute;
+  inset: max(calc((var(--target-min) - 100%) / -2), -12px);
+  pointer-events: none;
+}
+
+/* ===============================
+   Mobile
+================================= */
+@media (pointer: coarse) {
+  :root {
+    --target-min: 48px;
+    --gap-min: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .carousel-caption {
+    font-size: 0.8rem;
+    padding: 0.4rem;
+    width: 95%;
+  }
+
+  .slidenav button {
+    width: 22px;
+    height: 22px;
+  }
+
+  .carousel {
+    width: 100%;
+    height: 250px;
+  }
+
+  .autoplay-controls {
+    margin-top: 1.5rem;
+  }
+}
+
+/* ===============================
+   Réduction de mouvement
+================================= */
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}

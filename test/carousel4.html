@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Carrousel (style capture)</title>
+<style>
+  /* ====== Base ====== */
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;color:#0f172a;background:#fff}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+  /* ====== Couleurs (proches de la capture) ====== */
+  :root{
+    --teal:#0b6a70;         /* titre & accents */
+    --blue:#1f5fbf;         /* boutons bas */
+    --ink:#0f172a;
+    --border:#bfc6ce;
+    --overlay:#e6eaee;      /* gris clair semi-opaque visuel */
+    --overlay-a: rgba(230,234,238,.92);
+    --outline:#0b57d0;
+  }
+
+  /* ====== Carrousel ====== */
+  .carousel{
+    max-width:920px;
+    margin:18px auto;
+    border:1px solid var(--border);
+  }
+  .carousel__viewport{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    background:#0b0d12; /* fond si image lente */
+  }
+  .carousel__list{
+    position:absolute; inset:0; margin:0; padding:0; list-style:none;
+  }
+  .carousel__slide{
+    position:absolute; inset:0; display:none;
+  }
+  .carousel__slide[aria-hidden="false"]{ display:block; }
+
+  /* Image */
+  .slide__media{position:absolute; inset:0; overflow:hidden}
+  .slide__media img{width:100%;height:100%;object-fit:cover;display:block}
+
+  /* Bandeau titre (en haut à droite) */
+  .slide__headline{
+    position:absolute; top:0; right:0; margin:0;
+    background:var(--overlay-a);
+    color:var(--teal);
+    font-weight:800;
+    font-size:clamp(1.1rem,2.2vw,1.8rem);
+    padding:.35rem .6rem;
+    border:1px solid var(--border);
+    border-top:0; border-right:0;
+  }
+
+  /* Légende bas */
+  .slide__caption{
+    position:absolute; left:0; right:0; bottom:0; margin:0;
+    background:var(--overlay-a);
+    border-top:1px solid var(--border);
+    padding:.75rem .9rem;
+    font-size:clamp(.95rem,1.6vw,1.125rem);
+  }
+  .slide__caption a{ color:#0b57d0; text-decoration:underline; font-weight:600 }
+
+  /* Flèches latérales (pastilles grises) */
+  .carousel__controls{
+    position:absolute; inset:0; display:flex; justify-content:space-between; align-items:center;
+    pointer-events:none; /* ne capte pas la souris */
+  }
+  .carousel__btn{
+    pointer-events:auto; border:1px solid var(--border); background:var(--overlay);
+    width:44px; height:64px; display:flex; align-items:center; justify-content:center;
+    border-radius:6px; cursor:pointer; opacity:.95;
+    transition:filter .15s ease;
+  }
+  .carousel__btn:hover{ filter:brightness(0.95) }
+  .carousel__btn:focus-visible{ outline:3px solid var(--outline); outline-offset:2px }
+  .carousel__btn svg{ width:26px; height:26px; fill:#111 }
+
+  /* Barre de contrôle sous le carrousel */
+  .carousel__bar{
+    display:flex; gap:.5rem; align-items:center; justify-content:center;
+    padding:.6rem .75rem .8rem;
+    background:#fff;
+  }
+  .carousel__toggle{
+    border:1px solid var(--border);
+    background:var(--blue);
+    color:#fff;
+    width:40px; height:40px; border-radius:8px;
+    display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:0; /* icône seule */
+  }
+  .carousel__toggle:focus-visible{ outline:3px solid var(--outline); outline-offset:2px }
+  .carousel__toggle svg{ width:20px; height:20px; fill:#fff }
+
+  .carousel__dot{
+    width:40px; height:40px; min-width:40px;
+    border-radius:8px; cursor:pointer;
+    font-weight:700; border:2px solid var(--blue); color:#fff; background:var(--blue);
+  }
+  /* Le courant = contour bleu, fond blanc, texte bleu (comme ta capture) */
+  .carousel__dot[aria-current="true"]{
+    color:var(--blue); background:#fff; border:2px solid var(--blue);
+  }
+  .carousel__dot:focus-visible{ outline:3px solid var(--outline); outline-offset:2px }
+
+  @media (prefers-reduced-motion: reduce){ .js-animated [data-animate]{ transition:none!important } }
+
+  @media (max-width:420px){
+    .carousel__btn{ width:40px; height:56px }
+    .carousel__dot,.carousel__toggle{ width:38px; height:38px }
+  }
+</style>
+</head>
+<body>
+
+<h2 style="max-width:920px;margin:12px auto 8px;color:var(--teal)">Featured Articles:</h2>
+
+<section
+  id="carousel1"
+  class="carousel"
+  role="region"
+  aria-roledescription="carrousel"
+  aria-label="Featured Articles"
+>
+  <div class="carousel__viewport">
+    <ul class="carousel__list" id="carousel1-list">
+      <!-- 1 -->
+      <li class="carousel__slide" role="group" aria-roledescription="diapositive" aria-label="1 sur 3" aria-hidden="false">
+        <figure class="slide__media">
+          <img src="../assets/img/ex-teddy1.jpg" alt="Mascotte Space Teddy sur fond étoilé" />
+        </figure>
+        <h3 class="slide__headline">Adventures of the Space Teddy</h3>
+        <p class="slide__caption">
+          Using modern HTML5 technologies, the latest installment of our game performs great on your computer, tablet, or mobile.
+          <a href="#" aria-label="Play the game here">Play the Game here!</a>
+        </p>
+      </li>
+      <!-- 2 -->
+      <li class="carousel__slide" role="group" aria-roledescription="diapositive" aria-label="2 sur 3" aria-hidden="true">
+        <figure class="slide__media">
+          <img src="../assets/img/ex-teddy2.jpg" alt="Nouveau Space Teddy en combinaison aluminium, yeux saphir" />
+        </figure>
+        <h3 class="slide__headline">New Space Teddy Announced!</h3>
+        <p class="slide__caption">
+          Space Teddy 6 wears an aluminum space suit. Sapphire glass eyes are first used universe-wide.
+          <a href="#" aria-label="Everything about the new model">Learn more</a>
+        </p>
+      </li>
+      <!-- 3 -->
+      <li class="carousel__slide" role="group" aria-roledescription="diapositive" aria-label="3 sur 3" aria-hidden="true">
+        <figure class="slide__media">
+          <img src="../assets/img/ex-teddy3.jpg" alt="Ecran de jeu Space Teddy sur tablette" />
+        </figure>
+        <h3 class="slide__headline">Space Teddy Production Record</h3>
+        <p class="slide__caption">
+          Teddies in Space Inc. reports record output for the last solar year.
+          <a href="#" aria-label="Full annual report">Full Annual Report</a>
+        </p>
+      </li>
+    </ul>
+
+    <!-- Flèches -->
+    <div class="carousel__controls" aria-hidden="false">
+      <button type="button" class="carousel__btn" data-action="prev" aria-controls="carousel1-list" aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <button type="button" class="carousel__btn" data-action="next" aria-controls="carousel1-list" aria-label="Next slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 1.41 1.41L8.83 10H18v2H8.83l2.58 2.59L10 16l-6-6z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Barre de contrôle (lecture + numéros) -->
+  <div class="carousel__bar" aria-label="Carousel controls">
+    <!-- Par défaut : en pause (icône lecture) -->
+    <button type="button" class="carousel__toggle" data-action="toggle" aria-pressed="false" aria-label="Start autoplay">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div role="tablist" aria-label="Go to slide">
+      <button type="button" class="carousel__dot" data-slide="0" aria-controls="carousel1-list" aria-current="true" aria-label="Go to slide 1">1</button>
+      <button type="button" class="carousel__dot" data-slide="1" aria-controls="carousel1-list" aria-label="Go to slide 2">2</button>
+      <button type="button" class="carousel__dot" data-slide="2" aria-controls="carousel1-list" aria-label="Go to slide 3">3</button>
+    </div>
+  </div>
+
+  <!-- Live region -->
+  <p class="visually-hidden" aria-live="polite" aria-atomic="true" id="carousel1-live"></p>
+</section>
+
+<script>
+/* Carrousel accessible – style & comportement comme la capture */
+(function(){
+  const root = document.getElementById('carousel1');
+  const slides = Array.from(root.querySelectorAll('.carousel__slide'));
+  const prevBtn = root.querySelector('[data-action="prev"]');
+  const nextBtn = root.querySelector('[data-action="next"]');
+  const toggleBtn = root.querySelector('[data-action="toggle"]');
+  const dots = Array.from(root.querySelectorAll('.carousel__dot'));
+  const live = root.querySelector('#carousel1-live');
+
+  let index = 0;
+  let auto = false;         // comme la capture : en pause par défaut
+  let timer = null;
+  const INTERVAL = 5000;
+
+  // Respect des préférences
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) auto = false;
+
+  function announce(){ live.textContent = `Slide ${index+1} of ${slides.length}`; }
+
+  function setSlide(i,{announceChange=true}={}){
+    index = (i + slides.length) % slides.length;
+    slides.forEach((s,idx)=>{
+      const current = idx === index;
+      s.setAttribute('aria-hidden', String(!current));
+      s.setAttribute('tabindex', current ? '0' : '-1');
+      s.setAttribute('aria-label', `${idx+1} sur ${slides.length}`);
+    });
+    dots.forEach((d,idx)=> d.setAttribute('aria-current', String(idx===index)));
+    if (announceChange) announce();
+  }
+
+  function next(){ setSlide(index+1); }
+  function prev(){ setSlide(index-1); }
+
+  function play(){
+    if (timer) clearTimeout(timer);
+    if (!auto) return;
+    timer = setTimeout(()=>{ next(); play(); }, INTERVAL);
+  }
+  function pause(){ auto=false; clearTimeout(timer); }
+  function resume(){ auto=true; play(); }
+
+  // Flèches
+  nextBtn.addEventListener('click', ()=>{ pause(); next(); });
+  prevBtn.addEventListener('click', ()=>{ pause(); prev(); });
+
+  // Dots
+  dots.forEach(dot=>{
+    dot.addEventListener('click', (e)=>{
+      const i = parseInt(e.currentTarget.getAttribute('data-slide'),10);
+      pause(); setSlide(i); e.currentTarget.focus();
+    });
+  });
+
+  // Toggle (lecture/pause) – bascule icône
+  function setToggleIcon(){
+    toggleBtn.innerHTML = auto
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>' // pause  ⏸
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';           // play   ▶
+    toggleBtn.setAttribute('aria-label', auto ? 'Pause autoplay' : 'Start autoplay');
+    toggleBtn.setAttribute('aria-pressed', String(auto));
+  }
+  toggleBtn.addEventListener('click', ()=>{
+    auto ? pause() : resume();
+    setToggleIcon();
+  });
+
+  // Clavier : ← → Home End Espace (depuis la section)
+  root.addEventListener('keydown',(e)=>{
+    if(['ArrowLeft','ArrowRight','Home','End',' '].includes(e.key)){
+      e.preventDefault();
+      if(e.key==='ArrowLeft'){ pause(); prev(); }
+      if(e.key==='ArrowRight'){ pause(); next(); }
+      if(e.key==='Home'){ pause(); setSlide(0); }
+      if(e.key==='End'){ pause(); setSlide(slides.length-1); }
+      if(e.key===' '){ toggleBtn.click(); }
+    }
+  });
+
+  // Pause au focus/survol ; reprise uniquement si l’utilisateur l’a activé
+  root.addEventListener('mouseenter', pause);
+  root.addEventListener('mouseleave', ()=>{ if (auto) resume(); });
+  root.addEventListener('focusin', pause);
+  root.addEventListener('focusout', (e)=>{ if (!root.contains(e.relatedTarget) && auto) resume(); });
+
+  // Init
+  setSlide(0,{announceChange:false});
+  announce();
+  setToggleIcon();
+})();
+</script>
+</body>
+</html>
